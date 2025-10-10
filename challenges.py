@@ -20,8 +20,19 @@ def count_mentions(some_colour_word: str):
     """
     # hint - the .lower() method will convert a Python string to lowercase.
     # https://www.w3schools.com/python/ref_string_lower.asp
-    pass
 
+    count = 0
+    some_colour_word = some_colour_word.lower()
+
+    with open('data/colours_20_simple.csv', 'r', newline='') as csvfile:
+        reader = csv.DictReader(csvfile)
+        for row in reader:
+            if some_colour_word in row['English'].lower():
+                count += 1
+
+    return count
+
+count_mentions("yellow")
 
 def generate_coloured_text(colour_name: str):
     """The "colours865.csv" file is a .csv file with a header. It lists facts 
@@ -42,7 +53,16 @@ def generate_coloured_text(colour_name: str):
     Example: supplying the argument "Alizarin Crimson" would result in a return 
     value of '<p style="color:#e32636;">Alizarin Crimson</p>'
     """
-    pass
+    with open('data/colours_865.csv', 'r', newline='') as csvfile:
+        reader = csv.DictReader(csvfile)
+        for row in reader:
+            if row['English'].lower() == colour_name.lower():
+                return f'<p style="color:{row["HEX"]};">{row["English"]}</p>'
+    
+    return f'<p style="color:black;">{colour_name} (not found)</p>'
+
+print(generate_coloured_text("Alice Blue"))
+
 
 def galactic_speed_percentile(galactic_speed: float):
     """The "galaxies.csv" file is a .csv file WITHOUT a header. It describes
@@ -69,4 +89,22 @@ def galactic_speed_percentile(galactic_speed: float):
         0% of the listed galaxies are travelling faster than 999999km/sec 
     """
     
-    pass
+    speeds = []
+    with open('data/galaxies.csv', 'r', newline='') as csvfile:
+        reader = csv.reader(csvfile)
+        for row in reader:
+            try:
+                speed = float(row[1])
+                speeds.append(speed)
+            except (ValueError, IndexError):
+                continue
+
+    if not speeds:
+        return 0.0
+
+    faster = [s for s in speeds if s > galactic_speed]
+    percentage = (len(faster) / len(speeds)) * 100
+
+    return round(percentage, 2)
+
+print(galactic_speed_percentile(50.0)) 
